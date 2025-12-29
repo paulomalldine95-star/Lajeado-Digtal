@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lajeado Digital</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            /* Se não tiver a imagem, o fundo ficará azul claro */
+            background: #e3f2fd url('images/lajeado1.jpg') no-repeat center center fixed; 
+            background-size: cover; 
+            color: #333; 
+            line-height: 1.6; 
+        }
+        header { background: linear-gradient(135deg, #007bff, #00c6ff); color: white; text-align: center; padding: 60px 20px; }
+        header h1 { font-size: 3rem; margin-bottom: 10px; }
+        header p { font-size: 1.2rem; }
+        nav { background-color: #0066cc; display: flex; justify-content: center; flex-wrap: wrap; sticky: top; top: 0; z-index: 1000; }
+        nav a { color: white; padding: 15px 25px; text-decoration: none; font-weight: bold; transition: background 0.3s; }
+        nav a:hover { background-color: #004080; }
+        
+        section { 
+            max-width: 1100px; 
+            margin: 40px auto; 
+            padding: 40px 20px; 
+            background-color: rgba(255,255,255,0.95); 
+            border-radius: 10px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+            animation: fadeIn 1s ease; 
+        }
+        section h2 { color: #007bff; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        section h3 { color: #00a651; margin-top: 30px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        section img { max-width: 100%; height: auto; margin-top: 20px; border-radius: 10px; }
+        
+        ul { list-style: none; }
+        ul li { margin-bottom: 10px; font-size: 1.1rem; }
+        footer { background-color: #004080; color: white; text-align: center; padding: 20px 0; margin-top: 40px; }
+        
+        #map { height: 500px; width: 100%; border-radius: 10px; margin-top: 20px; border: 2px solid #ddd; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(20px);} to {opacity: 1; transform: translateY(0);} }
+        
+        .icon { color: #007bff; }
+        @media(max-width:768px){ 
+            nav a{padding:10px 15px;} 
+            header h1{font-size:2.2rem;} 
+        }
+
+        /* Estilos do Jogo */
+        #jogo-sustentavel { background: linear-gradient(135deg, #2e7d32, #81c784); color: white; }
+        #jogo-sustentavel .container { max-width: 900px; margin: auto; background: white; color: #333; padding: 25px; border-radius: 12px; }
+        #jogo-sustentavel button { background: #2e7d32; color: white; border: none; padding: 12px; margin-top: 10px; width: 100%; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        #jogo-sustentavel select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #ccc; }
+        
+        .indicators { display: flex; justify-content: space-between; margin: 15px 0; gap: 10px; }
+        .indicator { background: #e8f5e9; padding: 10px; border-radius: 6px; flex: 1; text-align: center; font-size: 14px; border: 1px solid #c8e6c9; }
+        .hidden { display: none; }
+        #question-text { margin: 20px 0; font-size: 1.2rem; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Lajeado Digital</h1>
+    <p>Tecnologia a serviço da comunidade</p>
+</header>
+
+<nav>
+    <a href="#sobre"><i class="fas fa-info-circle"></i> Sobre</a>
+    <a href="#mapa"><i class="fas fa-map-marker-alt"></i> Mapa</a>
+    <a href="#servicos"><i class="fas fa-cogs"></i> Serviços</a>
+    <a href="#cadastro"><i class="fas fa-user-plus"></i> Cadastro</a>
+    <a href="#jogo-sustentavel"><i class="fas fa-tree"></i> Jogo Sustentável</a>
+</nav>
+
+<section id="sobre">
+    <h2><i class="fas fa-info-circle icon"></i> Sobre o Projeto</h2>
+    <p>O Lajeado Digital leva informação e consciência ambiental às escolas, ajudando alunos a aprenderem, na prática, como cuidar do planeta e da cidade.</p>
+    <img src="images/lajeado1.jpg" alt="Vista aérea de Lajeado RS" onerror="this.src='https://via.placeholder.com/800x400?text=Lajeado+Digital'">
+</section>
+
+<section id="mapa">
+    <h2><i class="fas fa-map-marker-alt icon"></i> Mapa Interativo de Lajeado</h2>
+    <p>Veja os pontos de acesso aos ecopontos da cidade de Lajeado - RS.</p>
+    <div id="map"></div>
+</section>
+
+<section id="servicos">
+    <h2><i class="fas fa-cogs icon"></i> Serviços</h2>
+    <ul>
+        <li><i class="fas fa-user-check" style="color:#00a651"></i> Cadastro de voluntários em tecnologia</li>
+        <li><i class="fas fa-book" style="color:#00a651"></i> Conteúdos educativos sobre sustentabilidade</li>
+    </ul>
+    <img src="images/lajeado2.jpg" alt="Centro de Lajeado RS" onerror="this.src='https://via.placeholder.com/800x400?text=Servicos+Lajeado'">
+</section>
+
+<section id="cadastro">
+    <h2><i class="fas fa-user-plus icon"></i> Cadastro de Voluntários</h2>
+    <p>Preencha o formulário abaixo para se tornar um voluntário:</p>
+    <iframe id="formulario" src="https://docs.google.com/forms/d/e/1FAIpQLSe93aGeLa3ZdVIoEZLreq14zhAxPPYmz12dO2cK57Yf7Y2qew/viewform?embedded=true" 
+    width="100%" height="600" frameborder="0" marginheight="0" marginwidth="0">Carregando…</iframe>
+</section>
+
+<section id="jogo-sustentavel">
+    <div class="container">
+        <h1 style="text-align: center;">🌱 Lajeado Sustentável</h1>
+        <p style="text-align:center; margin-bottom: 20px;">Jogo educativo – Sustentabilidade</p>
+
+        <div id="setup-jogo">
+            <select id="level">
+                <option value="">Selecione a dificuldade</option>
+                <option value="facil">Fácil</option>
+                <option value="medio">Médio</option>
+                <option value="dificil">Difícil</option>
+            </select>
+            <button onclick="startGame()">Iniciar Jogo</button>
+        </div>
+
+        <div class="indicators hidden" id="indicators">
+            <div class="indicator">🌳 Meio Ambiente<br><span id="env">50</span></div>
+            <div class="indicator">💧 Água<br><span id="water">50</span></div>
+            <div class="indicator">⚡ Energia<br><span id="energy">50</span></div>
+            <div class="indicator">🏙️ Cidade<br><span id="city">50</span></div>
+        </div>
+
+        <div id="question-container" class="hidden">
+            <h2 id="question-text"></h2>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="answer(true)" style="background: #2e7d32;">Verdadeiro</button>
+                <button onclick="answer(false)" style="background: #c62828;">Falso</button>
+            </div>
+        </div>
+
+        <div id="result" class="hidden">
+            <h2 id="result-text" style="text-align: center;"></h2>
+            <button onclick="location.reload()">Jogar Novamente</button>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; 2025 Lajeado Digital | Todos os direitos reservados</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+// ================== Mapa de Ecopontos ==================
+const map = L.map('map').setView([-29.4628, -51.9751], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// 1. Criando o ícone personalizado
+const ecoIcon = L.icon({
+    iconUrl: 'images/ecoponto.png', // Caminho da imagem na sua pasta
+    iconSize: [40, 40],            // Tamanho do ícone (largura, altura)
+    iconAnchor: [20, 40],          // Ponto da imagem que fica sobre a coordenada (metade da largura, altura total)
+    popupAnchor: [0, -40]          // Ponto de onde o balão (popup) vai sair
+});
+
+const ecopontos = [
+    {lat:-29.465, lng:-51.978, name:"Ecoponto Centro"},
+    {lat:-29.470, lng:-51.980, name:"Ecoponto Bairro São José"},
+    {lat:-29.455, lng:-51.970, name:"Ecoponto Bairro Florestal"},
+    {lat:-29.460, lng:-51.960, name:"Ecoponto Bairro Montanha"},
+    {lat:-29.468, lng:-51.990, name:"Ecoponto Bairro Universitário"}
+];
+
+ecopontos.forEach(p => {
+    // 2. Aplicando o icon: ecoIcon aqui
+    L.marker([p.lat, p.lng], { icon: ecoIcon })
+        .addTo(map)
+        .bindPopup(`<b>${p.name}</b>`);
+});
+// ================== Banco de Perguntas ==================
+const questions = {
+    facil:[
+{q:"Separar o lixo reciclável ajuda o meio ambiente?",a:true},
+{q:"Jogar lixo no chão não causa problemas?",a:false},
+{q:"Economizar água em casa é importante?",a:true},
+{q:"Apagar a luz ao sair do cômodo economiza energia?",a:true},
+{q:"Plantas ajudam a melhorar o ar?",a:true},
+{q:"Desperdiçar comida não afeta o planeta?",a:false},
+{q:"Reciclar papel ajuda a preservar árvores?",a:true},
+{q:"Fechar a torneira ao escovar os dentes economiza água?",a:true},
+{q:"Queimar lixo é correto?",a:false},
+{q:"Cuidar da cidade é responsabilidade de todos?",a:true},
+{q:"Andar a pé pode ajudar o meio ambiente?",a:true},
+{q:"Plástico leva pouco tempo para se decompor?",a:false},
+{q:"Separar lixo orgânico do reciclável é correto?",a:true},
+{q:"Jogar óleo na pia é correto?",a:false},
+{q:"Economizar energia ajuda o planeta?",a:true},
+{q:"Cuidar dos rios é importante?",a:true},
+{q:"Desligar aparelhos da tomada economiza energia?",a:true},
+{q:"Árvores ajudam a evitar enchentes?",a:true},
+{q:"Sustentabilidade é cuidar do futuro?",a:true},
+{q:"Lixo reciclável pode ser reaproveitado?",a:true},
+{q:"Vidro pode ser reciclado?",a:true},
+{q:"Jogar lixo em rios é correto?",a:false},
+{q:"Separar lixo ajuda a cidade?",a:true},
+{q:"Cuidar do bairro é importante?",a:true},
+{q:"Desperdiçar água é bom?",a:false},
+{q:"Cuidar da natureza ajuda os animais?",a:true},
+{q:"Papel vem das árvores?",a:true},
+{q:"Reciclar ajuda a reduzir lixo?",a:true},
+{q:"Economizar água ajuda nas secas?",a:true},
+{q:"Todos podem ajudar o meio ambiente?",a:true},
+{q:"Jogar lixo no chão ajuda a cidade?",a:false},
+{q:"Sustentabilidade começa em casa?",a:true},
+{q:"Cuidar do planeta é importante?",a:true},
+{q:"Plantar árvores ajuda o clima?",a:true},
+{q:"Separar lixo é perda de tempo?",a:false},
+{q:"Água é um recurso finito?",a:true},
+{q:"Reciclar é um ato consciente?",a:true},
+{q:"Cuidar da cidade melhora a qualidade de vida?",a:true},
+{q:"Todos somos responsáveis pelo planeta?",a:true}
+    ],
+    medio:[
+{q:"A coleta seletiva reduz a quantidade de lixo enviada a aterros?", a:true},
+{q:"O descarte incorreto de óleo de cozinha não causa impactos ambientais?", a:false},
+{q:"A reciclagem economiza energia em comparação à produção de novos materiais?", a:true},
+{q:"A poluição do solo não afeta a saúde humana?", a:false},
+{q:"O consumo consciente ajuda a reduzir a exploração de recursos naturais?", a:true},
+{q:"A água potável é um recurso infinito?", a:false},
+{q:"Tratamento de esgoto contribui para a preservação dos rios?", a:true},
+{q:"Desmatamento não interfere no clima?", a:false},
+{q:"A compostagem reduz a quantidade de lixo orgânico?", a:true},
+{q:"Produtos reutilizáveis reduzem a geração de resíduos?", a:true},
+{q:"A energia hidrelétrica é considerada renovável?", a:true},
+{q:"A poluição do ar pode causar doenças respiratórias?", a:true},
+{q:"O uso excessivo de plástico não impacta os oceanos?", a:false},
+{q:"A coleta de lixo eletrônico evita contaminação do solo?", a:true},
+{q:"Cidades sustentáveis priorizam áreas verdes?", a:true},
+{q:"A falta de planejamento urbano não causa impactos ambientais?", a:false},
+{q:"O transporte público reduz a emissão de gases poluentes?", a:true},
+{q:"Iluminação LED consome mais energia que lâmpadas comuns?", a:false},
+{q:"Educação ambiental ajuda na mudança de hábitos da população?", a:true},
+{q:"A economia circular incentiva o reaproveitamento de materiais?", a:true},
+{q:"Resíduos hospitalares podem ser descartados como lixo comum?", a:false},
+{q:"A poluição sonora afeta a qualidade de vida urbana?", a:true},
+{q:"O desperdício de alimentos impacta o meio ambiente?", a:true},
+{q:"A arborização urbana ajuda a reduzir ilhas de calor?", a:true},
+{q:"O saneamento básico não está ligado à saúde pública?", a:false},
+{q:"O uso racional da água reduz custos e impactos ambientais?", a:true},
+{q:"Queimadas urbanas são práticas sustentáveis?", a:false},
+{q:"Cidades inteligentes utilizam tecnologia para sustentabilidade?", a:true},
+{q:"A reutilização da água pode ser feita para fins não potáveis?", a:true},
+{q:"O descarte correto de pilhas evita contaminação ambiental?", a:true},
+{q:"O crescimento urbano desordenado não gera problemas ambientais?", a:false},
+{q:"Energias renováveis ajudam a reduzir emissões de CO₂?", a:true},
+{q:"O consumo exagerado não influencia o meio ambiente?", a:false},
+{q:"A gestão de resíduos sólidos é responsabilidade apenas do governo?", a:false},
+{q:"A preservação de nascentes garante abastecimento futuro?", a:true},
+{q:"O uso de bicicletas contribui para mobilidade sustentável?", a:true},
+{q:"Mudanças climáticas não afetam cidades?", a:false},
+{q:"Áreas verdes urbanas melhoram a qualidade do ar?", a:true},
+{q:"A separação correta do lixo facilita a reciclagem?", a:true},
+{q:"Tecnologia pode ajudar no monitoramento ambiental?", a:true}
+    ],
+    dificil:[
+{q:"O efeito estufa natural é essencial para a vida na Terra?", a:true},
+{q:"A emissão excessiva de gases de efeito estufa intensifica o aquecimento global?", a:true},
+{q:"O lixo eletrônico contém metais pesados prejudiciais ao meio ambiente?", a:true},
+{q:"A urbanização sem planejamento pode causar enchentes?", a:true},
+{q:"O consumo de energia fóssil reduz a emissão de CO₂?", a:false},
+{q:"A economia circular substitui o modelo linear de consumo?", a:true},
+{q:"A impermeabilização do solo urbano dificulta a absorção da água da chuva?", a:true},
+{q:"A escassez hídrica não está relacionada ao crescimento populacional?", a:false},
+{q:"A Agenda 2030 da ONU inclui objetivos de cidades sustentáveis?", a:true},
+{q:"ODS 11 trata de cidades e comunidades sustentáveis?", a:true},
+{q:"A poluição luminosa não interfere nos ecossistemas?", a:false},
+{q:"O uso de dados e sensores pode melhorar a gestão urbana?", a:true},
+{q:"A mobilidade urbana sustentável prioriza carros individuais?", a:false},
+{q:"A recuperação de áreas degradadas melhora o equilíbrio ambiental?", a:true},
+{q:"A biodiversidade urbana contribui para a resiliência das cidades?", a:true},
+{q:"O descarte inadequado de resíduos pode contaminar lençóis freáticos?", a:true},
+{q:"Mudanças climáticas aumentam a frequência de eventos extremos?", a:true},
+{q:"A produção industrial sustentável reduz impactos ambientais?", a:true},
+{q:"A energia solar depende da queima de combustíveis fósseis?", a:false},
+{q:"Cidades resilientes se adaptam melhor a desastres naturais?", a:true},
+{q:"O planejamento urbano integrado reduz desigualdades sociais?", a:true},
+{q:"A logística reversa é responsabilidade apenas do consumidor?", a:false},
+{q:"O uso de materiais reciclados reduz a extração de recursos naturais?", a:true},
+{q:"A pegada ecológica mede o impacto ambiental das atividades humanas?", a:true},
+{q:"A ausência de saneamento básico afeta diretamente os rios?", a:true},
+{q:"Tecnologias limpas reduzem a poluição industrial?", a:true},
+{q:"O crescimento econômico sempre gera mais degradação ambiental?", a:false},
+{q:"A eficiência energética busca produzir mais com menos energia?", a:true},
+{q:"O uso excessivo de recursos naturais compromete gerações futuras?", a:true},
+{q:"A gestão sustentável da cidade depende de políticas públicas?", a:true},
+{q:"A justiça ambiental busca reduzir impactos sobre populações vulneráveis?", a:true},
+{q:"O descarte irregular de resíduos não afeta a fauna urbana?", a:false},
+{q:"A arborização contribui para o conforto térmico urbano?", a:true},
+{q:"Cidades inteligentes usam tecnologia para melhorar qualidade de vida?", a:true},
+{q:"A poluição da água pode afetar cadeias alimentares?", a:true},
+{q:"O uso consciente de recursos está ligado à sustentabilidade urbana?", a:true},
+{q:"A reciclagem sozinha resolve todos os problemas ambientais?", a:false},
+{q:"Planejamento urbano sustentável integra meio ambiente e sociedade?", a:true},
+{q:"A degradação ambiental não influencia a economia local?", a:false},
+{q:"A educação ambiental é fundamental para cidades sustentáveis?", a:true}
+
+    ]
+};
+
+// Adicione mais perguntas conforme seu código original aqui...
+
+// ================== Lógica do Jogo ==================
+let currentQuestions = [];
+let currentIndex = 0;
+let env=50, water=50, energy=50, city=50;
+
+const envEl=document.getElementById("env");
+const waterEl=document.getElementById("water");
+const energyEl=document.getElementById("energy");
+const cityEl=document.getElementById("city");
+const indicators=document.getElementById("indicators");
+const questionContainer=document.getElementById("question-container");
+const questionText=document.getElementById("question-text");
+const result=document.getElementById("result");
+const resultText=document.getElementById("result-text");
+const setupJogo=document.getElementById("setup-jogo");
+
+function startGame(){
+    const level = document.getElementById("level").value;
+    if(!level){ alert("Selecione um nível"); return; }
+    
+    currentQuestions = [...questions[level]];
+    currentIndex = 0;
+    env = water = energy = city = 50;
+    
+    updateIndicators();
+    setupJogo.classList.add("hidden");
+    indicators.classList.remove("hidden");
+    questionContainer.classList.remove("hidden");
+    result.classList.add("hidden");
+    showQuestion();
+}
+
+function showQuestion(){
+    if(currentIndex >= currentQuestions.length){
+        finish();
+        return;
+    }
+    questionText.innerText = `Pergunta ${currentIndex + 1}: ${currentQuestions[currentIndex].q}`;
+}
+
+function answer(userAnswer){
+    if(userAnswer === currentQuestions[currentIndex].a){
+        env += 5; water += 5; energy += 5; city += 5;
+        updateIndicators();
+        currentIndex++;
+        showQuestion();
+    } else {
+        finish("❌ Ops! Resposta errada. Vamos tentar de novo?");
+    }
+}
+
+function updateIndicators(){
+    envEl.textContent = env;
+    waterEl.textContent = water;
+    energyEl.textContent = energy;
+    cityEl.textContent = city;
+}
+
+function finish(msg){
+    questionContainer.classList.add("hidden");
+    resultText.innerHTML = msg || "🎉 Parabéns! Você completou o desafio e ajudou Lajeado!";
+    result.classList.remove("hidden");
+
+    if(!msg) {
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+    }
+}
+</script>
+
+</body>
+</html>
